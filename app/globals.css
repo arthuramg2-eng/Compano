@@ -2,261 +2,274 @@
 
 @theme {
   /* Brand palette */
-  --color-orange: #FF4D00;
-  --color-brand-black: #0A0A0A;
-  --color-brand-dark: #0A0A0A;
-  --color-brand-dark2: #111111;
+  /* Palette d'automne : kaki + orange-brun */
+  --color-orange: #C8641E;        /* orange brûlé — accents et grands titres */
+  --color-orange-deep: #A4461B;   /* orange-brun — texte et boutons, 6:1 sur blanc */
+  --color-amber: #E9A55B;         /* accent clair sur fond kaki */
+  --color-kaki: #4A5233;          /* vert kaki — sections sombres, 8:1 avec le blanc */
+  --color-kaki-deep: #343A23;
+  --color-brand-black: #26231C;
+  --color-brand-dark: #26231C;
+  --color-brand-dark2: #343A23;
   --color-brand-white: #FFFFFF;
-  --color-brand-gray: #666666;
-  --color-brand-lgray: #F0F0F0;
-  --color-brand-cream: #FFFFFF;
+  --color-brand-gray: #5A5443;
+  --color-brand-lgray: #EEEDE2;
+  --color-brand-cream: #EEEDE2;
+  --color-brand-mid: #343A23;
+  --color-brand-lgray2: #DCD9CB;
 
-  /* Extended palette — product page */
-  --color-brand-cream: #F5F4F0;
-  --color-brand-mid: #1A1A1A;
-  --color-brand-lgray2: #E8E6E0;
+  /* Surfaces */
+  --color-ink: #26231C;      /* texte principal — noir chaud */
+  --color-muted: #5A5443;    /* texte secondaire — 7.5:1 sur blanc */
+  --color-stage: #EEEDE2;    /* panneau « lin » où posent les vélos */
+  --color-stage-hover: #E4E3D5;
+  --color-line: #DCD9CB;
 
-  /* Fonts */
-  --font-condensed: "Barlow Condensed", sans-serif;
-  --font-display: "Barlow Condensed", sans-serif;
-  --font-sans: "DM Sans", sans-serif;
+  /* Fonts — --font-condensed conservé comme alias pour les pages existantes */
+  --font-display: var(--font-archivo), "Archivo", sans-serif;
+  --font-condensed: var(--font-archivo), "Archivo", sans-serif;
+  --font-sans: var(--font-atkinson), "Atkinson Hyperlegible Next", system-ui, sans-serif;
 }
 
 html {
-  scroll-behavior: auto; /* Lenis handles smooth scroll */
+  scroll-behavior: auto;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.65;
   background-color: #FFFFFF;
-  color: #0A0A0A;
+  color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
 }
 
-
-
-/* ─── Marquee ──────────────────────────────────────────────── */
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-.animate-marquee {
-  animation: marquee 30s linear infinite;
-  will-change: transform;
+/* Les ancres ne passent pas sous le header fixe */
+[id] {
+  scroll-margin-top: 96px;
 }
 
-/* ─── Scroll indicator pulse ───────────────────────────────── */
-@keyframes scroll-pulse {
-  0%, 100% { opacity: 1; transform: scaleY(1); }
-  50%       { opacity: 0.3; transform: scaleY(1.5); }
-}
-.animate-scroll-pulse {
-  animation: scroll-pulse 1.6s ease-in-out infinite;
-  transform-origin: top center;
-}
-
-/* ─── Nav underline from center outward ────────────────────── */
-.nav-link-underline {
-  position: relative;
-}
-.nav-link-underline::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  right: 50%;
-  height: 2px;
-  background: #FF4D00;
-  transition: left 0.3s ease, right 0.3s ease;
-}
-.nav-link-underline:hover::after {
-  left: 0;
-  right: 0;
+/* Titres : Archivo élargi, écho aux lettres larges du logo */
+.font-display,
+.font-condensed {
+  font-stretch: 116%;
+  font-variation-settings: "wdth" 116;
+  font-weight: 600;
+  letter-spacing: -0.015em;
 }
 
-/* ─── Nav CTA: border → fill left-to-right ─────────────────── */
-.btn-nav-cta {
-  position: relative;
-  overflow: hidden;
-}
-.btn-nav-cta::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: #FF4D00;
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.35s cubic-bezier(0.77, 0, 0.175, 1);
-  z-index: 0;
-}
-.btn-nav-cta:hover::before {
-  transform: scaleX(1);
-}
-.btn-nav-cta span {
-  position: relative;
-  z-index: 1;
+/* Focus clavier toujours visible */
+:focus-visible {
+  outline: 3px solid var(--color-orange);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
-/* ─── Footer CTA button: fill → border on hover ────────────── */
-.btn-cta-invert {
-  position: relative;
-  overflow: hidden;
-  background: #FF4D00;
-  border: 2px solid #FF4D00;
-  transition: background 0.3s ease, color 0.3s ease;
-}
-.btn-cta-invert:hover {
-  background: transparent;
+@layer components {
+  /* ─── Boutons — cibles de 52 px minimum ─────────────────────── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 52px;
+    padding: 0.75rem 1.75rem;
+    border-radius: 999px;
+    border: 1.5px solid transparent;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .btn-primary {
+    background: var(--color-orange-deep);
+    border-color: var(--color-orange-deep);
+    color: #FFFFFF;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  /* Reflet : passe au-dessus du brun, sous le texte */
+  .btn-primary::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -50%;
+    left: 0;
+    width: 45%;
+    height: 200%;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      rgba(255, 228, 187, 0) 0%,
+      rgba(255, 228, 187, 0.42) 50%,
+      rgba(255, 228, 187, 0) 100%
+    );
+    transform: translate3d(-160%, 0, 0) skewX(-14deg);
+    animation: btn-sheen 9s ease-in-out infinite;
+  }
+  .btn-primary:hover {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+  }
+  .btn-secondary {
+    background: transparent;
+    border-color: rgba(38, 35, 28, 0.4);
+    color: var(--color-ink);
+  }
+  .btn-secondary:hover {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: #FFFFFF;
+  }
+  .btn-on-dark {
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.45);
+    color: #FFFFFF;
+  }
+  .btn-on-dark:hover {
+    background: #FFFFFF;
+    border-color: #FFFFFF;
+    color: var(--color-ink);
+  }
+
+  /* ─── Sur-titre de section ──────────────────────────────────── */
+  .eyebrow {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-orange-deep);
+  }
+
+  /* ─── Panneau où pose un vélo ───────────────────────────────── */
+  .stage {
+    background: var(--color-stage);
+    border-radius: 24px;
+    overflow: hidden;
+  }
+  /* Photos produit sur fond blanc : le blanc se fond dans le panneau */
+  .stage-photo {
+    mix-blend-mode: multiply;
+  }
+
+  /* ─── Halo lumineux — derrière les fonds kaki ───────────────── */
+  .glow-field {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .glow-orb {
+    position: absolute;
+    display: block;
+    width: 26rem;
+    height: 26rem;
+    border-radius: 9999px;
+    mix-blend-mode: screen;
+    opacity: 0.4;
+    will-change: transform, opacity;
+    animation: glow-drift 26s ease-in-out infinite;
+  }
+  .glow-orb-1 {
+    top: -9rem;
+    left: -5rem;
+    background: radial-gradient(circle, rgba(233, 165, 91, 0.55) 0%, rgba(233, 165, 91, 0) 68%);
+  }
+  .glow-orb-2 {
+    top: -7rem;
+    left: 42%;
+    width: 34rem;
+    height: 34rem;
+    background: radial-gradient(circle, rgba(255, 228, 187, 0.42) 0%, rgba(255, 228, 187, 0) 70%);
+    animation-duration: 32s;
+    animation-delay: -11s;
+  }
+  .glow-orb-3 {
+    right: -7rem;
+    bottom: -11rem;
+    width: 30rem;
+    height: 30rem;
+    background: radial-gradient(circle, rgba(200, 100, 30, 0.5) 0%, rgba(200, 100, 30, 0) 70%);
+    animation-duration: 38s;
+    animation-delay: -19s;
+  }
+
+  /* Variante chaude : sur les panneaux lin, la lumière se pose sans éclaircir */
+  .glow-field--warm .glow-orb {
+    mix-blend-mode: normal;
+  }
+  .glow-field--warm .glow-orb-1 {
+    background: radial-gradient(circle, rgba(233, 165, 91, 0.38) 0%, rgba(233, 165, 91, 0) 70%);
+  }
+  .glow-field--warm .glow-orb-2 {
+    background: radial-gradient(circle, rgba(200, 100, 30, 0.18) 0%, rgba(200, 100, 30, 0) 72%);
+  }
+  .glow-field--warm .glow-orb-3 {
+    background: radial-gradient(circle, rgba(164, 70, 27, 0.16) 0%, rgba(164, 70, 27, 0) 72%);
+  }
+
+  /* ─── Lien texte avec flèche ────────────────────────────────── */
+  .link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    font-weight: 600;
+    color: var(--color-orange-deep);
+    text-underline-offset: 5px;
+  }
+  .link-arrow:hover {
+    text-decoration: underline;
+  }
 }
 
-/* ─── Feature item hover highlight ─────────────────────────── */
-.feature-item .feature-num {
-  transition: opacity 0.3s ease, color 0.3s ease;
-}
-.feature-item:hover .feature-num {
-  opacity: 1 !important;
-  color: #FF4D00;
-}
-.feature-item .feature-title {
-  transition: color 0.3s ease;
-}
-.feature-item:hover .feature-title {
-  color: #FF4D00;
-}
-.feature-item .feature-line {
-  transition: background 0.3s ease;
-}
-.feature-item:hover .feature-line {
-  background: #FF4D00 !important;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
-/* ─── Model card image zoom ─────────────────────────────────── */
-.model-card-img {
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.model-card:hover .model-card-img {
-  transform: scale(1.06);
-}
-
-/* ─── Model card orange bottom line deploy on hover ─────────── */
-.model-card {
-  position: relative;
-}
-.model-card::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: #FF4D00;
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.model-card:hover::after {
-  transform: scaleX(1);
+/* Dérive très lente du halo : translation + échelle seulement (rendu GPU) */
+@keyframes glow-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.3;
+  }
+  50% {
+    transform: translate3d(4%, -6%, 0) scale(1.18);
+    opacity: 0.55;
+  }
 }
 
-/* ─── Model card spec badge: visible by default on touch, slide-up on hover desktop ── */
-.model-card .spec-badge {
-  opacity: 1;
-  transform: translateY(0);
-  transition: opacity 0.3s ease, transform 0.3s ease;
-}
-@media (hover: hover) and (pointer: fine) {
-  .model-card .spec-badge {
+/* Reflet des boutons bruns : un passage lent, puis une longue pause */
+@keyframes btn-sheen {
+  0% {
+    transform: translate3d(-160%, 0, 0) skewX(-14deg);
     opacity: 0;
-    transform: translateY(10px);
   }
-  .model-card:hover .spec-badge {
+  6% {
     opacity: 1;
-    transform: translateY(0);
   }
-}
-
-/* ─── Marquee hover speed-up ─────────────────────────────────── */
-.marquee-band:hover .animate-marquee {
-  animation-duration: 10s;
-}
-
-/* ─── Custom cursor ring text label (EXPLORER →) ─────────────── */
-.cursor-ring-label {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-family: var(--font-sans);
-  font-size: 9px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: #FF4D00;
-  opacity: 0;
-  transition: opacity 0.25s ease;
-  pointer-events: none;
-}
-.cursor-ring.is-bike {
-  width: 100px !important;
-  height: 100px !important;
-  border-color: #FF4D00 !important;
-  background: rgba(255, 77, 0, 0.04);
-}
-.cursor-ring.is-bike .cursor-ring-label {
-  opacity: 1;
-}
-.cursor-ring.is-hovering {
-  width: 72px !important;
-  height: 72px !important;
-  border-color: #0A0A0A !important;
-}
-
-/* ─── Carousel buttons — round, orange border, animated fill ─── */
-.carousel-btn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 2px solid #FF4D00;
-  overflow: hidden;
-  transition: box-shadow 0.35s ease, transform 0.2s ease;
-}
-.carousel-btn::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: #FF4D00;
-  transform: scale(0);
-  transition: transform 0.4s cubic-bezier(0.34, 1.4, 0.64, 1);
-}
-.carousel-btn:hover {
-  box-shadow: 0 0 0 4px rgba(255, 77, 0, 0.18);
-  transform: scale(1.08);
-}
-.carousel-btn:hover::before {
-  transform: scale(1);
-}
-.carousel-btn svg {
-  position: relative;
-  z-index: 1;
-  transition: transform 0.3s ease;
-  stroke: #FF4D00;
-}
-.carousel-btn:hover svg {
-  stroke: white;
-}
-.carousel-btn-prev:hover svg { transform: translateX(-2px); }
-.carousel-btn-next:hover svg { transform: translateX(2px); }
-
-/* Masque le curseur natif uniquement quand le custom cursor est actif */
-body.custom-cursor-active,
-body.custom-cursor-active * {
-  cursor: none !important;
+  34% {
+    transform: translate3d(340%, 0, 0) skewX(-14deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(340%, 0, 0) skewX(-14deg);
+    opacity: 0;
+  }
 }

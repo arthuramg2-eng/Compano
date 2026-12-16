@@ -1,13 +1,6 @@
-'use client'
-
-import { useRef } from 'react'
-import { useGSAP } from '@gsap/react'
-import gsap from 'gsap'
-import ScrollTrigger from 'gsap/ScrollTrigger'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-
-gsap.registerPlugin(useGSAP, ScrollTrigger)
+import GlowField from '@/components/ui/GlowField'
 
 type Guide = {
   label: string
@@ -17,98 +10,52 @@ type Guide = {
 
 function DownloadIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden>
-      <path d="M8 1v9M4.5 6.5 8 10l3.5-3.5M2 13h12" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
-function ArrowIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-      <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden>
+      <path d="M8 1v9M4.5 6.5 8 10l3.5-3.5M2 13h12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
 
 export default function ToolsSection() {
-  const t           = useTranslations('pages.tools')
-  const containerRef = useRef<HTMLDivElement>(null)
-  const guidesRef    = useRef<HTMLDivElement>(null)
+  const t = useTranslations('pages.tools')
 
   const guides = t.raw('guides') as Guide[]
 
-  useGSAP(
-    () => {
-      if (guidesRef.current) {
-        gsap.fromTo(
-          guidesRef.current.querySelectorAll('.guide-row'),
-          { opacity: 0, y: 18 },
-          {
-            opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: 'power2.out',
-            scrollTrigger: { trigger: guidesRef.current, start: 'top 84%' },
-          }
-        )
-      }
-    },
-    { scope: containerRef }
-  )
-
   return (
-    <section ref={containerRef} className="bg-white py-14 px-5 lg:px-12">
-      <div className="max-w-[1280px] mx-auto">
+    <section className="bg-white pb-20 lg:pb-28 px-5 lg:px-12">
+      <div className="max-w-[1400px] mx-auto">
+        <div className="relative isolate overflow-hidden bg-stage rounded-[24px] px-5 py-8 sm:px-8 lg:px-12 lg:py-12">
+          <GlowField variant="warm" />
+          <h2 className="relative eyebrow mb-6">{t('guides_eyebrow')}</h2>
 
-        {/* Owner's Guides list */}
-        <div ref={guidesRef}>
-          {/* Section label */}
-          <div className="flex items-center gap-5 mb-2">
-            <div className="h-px flex-1 bg-brand-lgray2" />
-            <p className="font-sans text-[10px] tracking-[0.36em] uppercase text-brand-gray/55 font-medium shrink-0">
-              {t('guides_eyebrow')}
-            </p>
-            <div className="h-px flex-1 bg-brand-lgray2" />
-          </div>
-
-          {/* Rows */}
-          <div className="border-b border-brand-lgray2">
+          <ul className="relative flex flex-col gap-3">
             {guides.map((guide, i) => (
-              <div
+              <li
                 key={i}
-                className="guide-row border-t border-brand-lgray2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-5 opacity-0"
+                className="bg-white rounded-[16px] px-5 py-5 lg:px-7 flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
-                <span
-                  className="font-condensed font-bold uppercase text-brand-black"
-                  style={{ fontSize: 'clamp(15px, 1.6vw, 20px)', letterSpacing: '0.05em' }}
-                >
+                <span className="font-display text-ink text-[20px] lg:text-[22px] leading-tight">
                   {guide.label}
                 </span>
 
-                <div className="flex items-center gap-3 shrink-0">
-                  <Link
-                    href={guide.href_consult}
-                    className="group flex items-center gap-2 font-sans font-medium text-[11px] tracking-[0.2em] uppercase text-brand-black/60 hover:text-orange transition-colors duration-200"
-                  >
-                    <span>{t('guides_consult')}</span>
-                    <ArrowIcon />
+                <div className="flex flex-col sm:flex-row gap-3 shrink-0">
+                  <Link href={guide.href_consult} className="btn btn-secondary !min-h-[48px]">
+                    {t('guides_consult')}
                   </Link>
-
-                  <div className="w-px h-4 bg-brand-lgray2" />
-
                   <Link
                     href={guide.href_download}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-center gap-2 font-sans font-medium text-[11px] tracking-[0.2em] uppercase text-orange hover:gap-3 transition-all duration-200"
+                    className="btn btn-primary !min-h-[48px]"
                   >
-                    <span>{t('guides_download')}</span>
+                    {t('guides_download')}
                     <DownloadIcon />
                   </Link>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
-
       </div>
     </section>
   )

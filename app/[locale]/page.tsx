@@ -1,9 +1,10 @@
 import HeroSection      from '@/components/sections/HeroSection'
-import MarqueeBand      from '@/components/sections/MarqueeBand'
+import BrandBand        from '@/components/sections/BrandBand'
 import ModelsSection    from '@/components/sections/ModelsSection'
 import StatementSection from '@/components/sections/StatementSection'
 import FeaturesSection  from '@/components/sections/FeaturesSection'
 import WarrantySection  from '@/components/sections/WarrantySection'
+import DealersSection   from '@/components/sections/DealersSection'
 import FooterCTA        from '@/components/sections/FooterCTA'
 
 export default async function HomePage({ params }: PageProps<'/[locale]'>) {
@@ -12,11 +13,12 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   return (
     <>
       <HeroSection      locale={locale} />
-      <MarqueeBand />
+      <BrandBand />
       <ModelsSection    locale={locale} />
       <StatementSection />
       <WarrantySection />
       <FeaturesSection />
+      <DealersSection   locale={locale} />
       <FooterCTA        locale={locale} />
     </>
   )

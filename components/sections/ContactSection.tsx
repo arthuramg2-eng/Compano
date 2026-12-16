@@ -5,17 +5,17 @@ import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { submitContact, type ContactState } from '@/app/[locale]/nous-joindre/actions'
 
-const PHOTO = 'https://de.cdn-website.com/d6a2614a823743da9875be7d4ec06cf4/dms3rep/multi/DSC_7707.jpg'
+const PHOTO = '/automne/allee-pins.jpg'
 
 export default function ContactSection() {
   const t = useTranslations('pages.contact')
   const [state, action, pending] = useActionState<ContactState, FormData>(submitContact, null)
 
   return (
-    <div className="min-h-screen pt-[72px] grid grid-cols-1 lg:grid-cols-2">
+    <div className="min-h-screen pt-[72px] grid grid-cols-1 lg:grid-cols-2 bg-white">
 
       {/* ── Photo ───────────────────────────────────────── */}
-      <div className="relative hidden lg:block">
+      <div className="relative hidden lg:block m-6 mr-0 rounded-[24px] overflow-hidden bg-stage">
         <Image
           src={PHOTO}
           alt=""
@@ -27,34 +27,34 @@ export default function ContactSection() {
       </div>
 
       {/* ── Formulaire ──────────────────────────────────── */}
-      <div className="bg-white flex flex-col justify-center px-8 lg:px-16 py-16 lg:py-20">
-        <div className="max-w-[480px] w-full mx-auto">
+      <div className="bg-white flex flex-col justify-center px-5 lg:px-16 py-12 lg:py-20">
+        <div className="max-w-[520px] w-full mx-auto">
 
           {/* Eyebrow */}
-          <p className="font-sans text-[11px] tracking-[0.32em] uppercase text-orange font-medium mb-4">
+          <p className="eyebrow mb-4">
             {t('eyebrow')}
           </p>
 
           {/* Titre */}
           <h1
-            className="font-condensed font-black uppercase text-brand-black whitespace-pre-line mb-6"
-            style={{ fontSize: 'clamp(42px, 5vw, 72px)', lineHeight: '0.92' }}
+            className="font-display text-ink whitespace-pre-line mb-6"
+            style={{ fontSize: 'clamp(38px, 4.6vw, 68px)', lineHeight: 1.04 }}
           >
             {t('title')}
           </h1>
 
           {/* Notice SAV */}
-          <p className="font-sans text-[11px] text-brand-black/55 leading-[1.7] mb-10 border-l-2 border-orange/40 pl-4">
+          <p className="font-sans text-[16px] text-muted leading-[1.65] mb-10 bg-stage rounded-[16px] px-5 py-4">
             {t('notice')}
           </p>
 
           {/* Succès */}
           {state?.success ? (
-            <div className="border border-brand-lgray2 bg-brand-cream p-8">
-              <p className="font-condensed font-bold uppercase text-brand-black tracking-[0.08em] text-[18px] mb-2">
+            <div className="bg-stage rounded-[20px] p-8" role="status">
+              <p className="font-display text-ink text-[24px] mb-2">
                 {t('success_title')}
               </p>
-              <p className="font-sans text-[14px] text-brand-gray leading-[1.75]">
+              <p className="font-sans text-[17px] text-muted leading-[1.7]">
                 {t('success_msg')}
               </p>
             </div>
@@ -63,7 +63,7 @@ export default function ContactSection() {
 
               {/* Erreur globale */}
               {state?.error && (
-                <p className="font-sans text-[12px] text-red-500 tracking-[0.05em]">
+                <p role="alert" className="font-sans text-[16px] font-semibold text-red-700 bg-red-50 rounded-[12px] px-4 py-3">
                   {t('error_msg')}
                 </p>
               )}
@@ -76,7 +76,7 @@ export default function ContactSection() {
               <button
                 type="submit"
                 disabled={pending}
-                className="mt-2 flex items-center justify-center gap-3 bg-orange text-white font-sans font-medium text-[12px] tracking-[0.28em] uppercase px-8 py-4 transition-opacity duration-200 disabled:opacity-50"
+                className="btn btn-primary mt-2 !min-h-[58px] !text-[17px] disabled:opacity-50"
               >
                 {pending ? '…' : t('submit')}
                 {!pending && (
@@ -106,17 +106,17 @@ function Field({
   required?: boolean
 }) {
   const base =
-    'w-full bg-white border border-brand-lgray2 font-sans text-[14px] text-brand-black px-4 py-3 outline-none focus:border-orange transition-colors duration-200 resize-none'
+    'w-full bg-white border-[1.5px] border-ink/30 rounded-[12px] font-sans text-[17px] text-ink px-4 py-3.5 min-h-[54px] focus:border-orange-deep transition-colors duration-150 resize-y'
 
   return (
-    <div className="flex flex-col gap-1.5">
-      <label className="font-sans text-[10px] tracking-[0.28em] uppercase text-brand-black/55 font-medium">
-        {label}{required && <span className="text-orange ml-0.5">*</span>}
+    <div className="flex flex-col gap-2">
+      <label htmlFor={`contact-${name}`} className="font-sans text-[16px] font-semibold text-ink">
+        {label}{required && <span className="text-orange-deep ml-1" aria-hidden="true">*</span>}
       </label>
       {type === 'textarea' ? (
-        <textarea name={name} rows={5} required={required} className={base} />
+        <textarea id={`contact-${name}`} name={name} rows={5} required={required} className={base} />
       ) : (
-        <input type={type} name={name} required={required} className={base} />
+        <input id={`contact-${name}`} type={type} name={name} required={required} className={base} />
       )}
     </div>
   )

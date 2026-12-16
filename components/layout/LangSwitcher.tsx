@@ -21,23 +21,27 @@ export default function LangSwitcher({ locale }: LangSwitcherProps) {
     return `/${target}${stripped === '/' ? '' : stripped}`
   }
 
-  const altLocale = locale === 'fr' ? 'en' : 'fr'
-
   const frPath = locale === 'fr' ? pathname : getAltPath()
   const enPath = locale === 'en' ? pathname : getAltPath()
 
   return (
-    <div className="flex items-center gap-1 text-[11px] font-sans font-medium tracking-[0.15em]">
+    <div className="flex items-center font-sans text-[15px] font-semibold">
       <Link
         href={frPath}
-        className={locale === 'fr' ? 'text-brand-black' : 'text-brand-black/30 hover:text-brand-black transition-colors'}
+        lang="fr"
+        aria-label="Français"
+        aria-current={locale === 'fr' ? 'true' : undefined}
+        className={`flex items-center justify-center min-w-[44px] min-h-[44px] ${locale === 'fr' ? 'text-ink underline decoration-orange decoration-2 underline-offset-[6px]' : 'text-ink/60 hover:text-ink transition-colors'}`}
       >
         FR
       </Link>
-      <span className="text-brand-black/20 mx-1">|</span>
+      <span className="text-ink/25" aria-hidden="true">|</span>
       <Link
         href={enPath}
-        className={locale === 'en' ? 'text-brand-black' : 'text-brand-black/30 hover:text-brand-black transition-colors'}
+        lang="en"
+        aria-label="English"
+        aria-current={locale === 'en' ? 'true' : undefined}
+        className={`flex items-center justify-center min-w-[44px] min-h-[44px] ${locale === 'en' ? 'text-ink underline decoration-orange decoration-2 underline-offset-[6px]' : 'text-ink/60 hover:text-ink transition-colors'}`}
       >
         EN
       </Link>

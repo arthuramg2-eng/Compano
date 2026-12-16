@@ -1,15 +1,11 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { useGSAP } from '@gsap/react'
-import gsap from 'gsap'
 import { useTranslations } from 'next-intl'
 import { usePathname } from 'next/navigation'
 import LangSwitcher from './LangSwitcher'
-
-gsap.registerPlugin(useGSAP)
 
 interface HeaderProps {
   locale: string
@@ -18,46 +14,22 @@ interface HeaderProps {
 export default function Header({ locale }: HeaderProps) {
   const t = useTranslations('nav')
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [scrolled, setScrolled]     = useState(false)
-  const headerRef = useRef<HTMLElement>(null)
-  const pathname  = usePathname()
+  const pathname = usePathname()
 
-  const isProductPage = /\/modeles\/.+/.test(pathname)
   const prefix = locale === 'en' ? '/en' : '/fr'
 
+  // Ferme le menu mobile à chaque changement de page
   useEffect(() => {
-    // Pages produit : hero = 62vh, on attend d'en sortir
-    const threshold = isProductPage ? window.innerHeight * 0.45 : 60
-    const onScroll = () => setScrolled(window.scrollY > threshold)
-    onScroll() // état initial
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [isProductPage])
+    setMobileOpen(false)
+  }, [pathname])
 
-  // Entrée depuis le haut uniquement sur les pages non-produit
-  useGSAP(
-    () => {
-      if (isProductPage) return
-      gsap.fromTo(
-        headerRef.current,
-        { y: -80, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out', delay: 0.8 }
-      )
-    },
-    { scope: headerRef, dependencies: [isProductPage] }
-  )
-
-  // Pages produit : fade piloté par le scroll
+  // Pas de défilement de la page derrière le menu ouvert
   useEffect(() => {
-    if (!isProductPage) return
-    const el = headerRef.current
-    if (!el) return
-    gsap.to(el, {
-      opacity: scrolled ? 1 : 0,
-      duration: scrolled ? 0.5 : 0.3,
-      ease: scrolled ? 'power2.out' : 'power2.in',
-    })
-  }, [scrolled, isProductPage])
+    document.body.style.overflow = mobileOpen ? 'hidden' : ''
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [mobileOpen])
 
   const navLinks = [
     { href: `${prefix}/modeles`,        label: t('models')   },
@@ -65,124 +37,128 @@ export default function Header({ locale }: HeaderProps) {
     { href: `${prefix}/outils`,         label: t('tools')    },
     { href: `${prefix}/garantie`,       label: t('warranty') },
     { href: `${prefix}/enregistrement`, label: t('register') },
+    { href: `${prefix}/nous-joindre`,   label: t('contact')  },
   ]
+
+  // Le logo est centré sur grand écran : le menu se partage de part et d'autre
+  const leftLinks  = navLinks.slice(0, 3)
+  const rightLinks = navLinks.slice(3)
+
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
+
+  const renderLink = (link: { href: string; label: string }) => {
+    const active = isActive(link.href)
+    return (
+      <Link
+        key={link.href}
+        href={link.href}
+        aria-current={active ? 'page' : undefined}
+        className={`relative h-full flex items-center font-sans text-[16px] font-medium whitespace-nowrap transition-colors duration-150 hover:text-orange-deep ${
+          active ? 'text-ink' : 'text-ink/80'
+        }`}
+      >
+        {link.label}
+        {active && <span className="absolute left-0 right-0 bottom-0 h-[3px] bg-orange" />}
+      </Link>
+    )
+  }
 
   return (
     <>
-      <header
-        ref={headerRef}
-        className={`fixed top-0 left-0 right-0 z-50 h-[72px] flex items-center transition-all duration-500 ${
-          scrolled
-            ? 'bg-white/92 backdrop-blur-xl shadow-[0_1px_0_rgba(0,0,0,0.07)]'
-            : 'bg-transparent'
-        }`}
-        style={{ opacity: 0 }}
+      <a
+        href="#contenu"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:bg-ink focus:text-white focus:px-5 focus:py-3 focus:rounded-full"
       >
-        <div className="w-full max-w-[1400px] mx-auto px-6 lg:px-12 h-full grid grid-cols-[1fr_auto_1fr] items-center">
+        {locale === 'en' ? 'Skip to content' : 'Aller au contenu'}
+      </a>
 
-          {/* Left — nav links */}
-          <nav className={`hidden lg:flex items-center h-full ${locale === 'fr' ? 'gap-6' : 'gap-10'}`}>
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`nav-link-underline relative h-full flex items-center font-sans text-[11px] uppercase font-medium transition-colors duration-200 ${locale === 'fr' ? 'tracking-[0.16em]' : 'tracking-[0.24em]'}`}
-                style={{ color: 'rgba(10,10,10,0.45)' }}
-                onMouseEnter={e => (e.currentTarget.style.color = '#0A0A0A')}
-                onMouseLeave={e => (e.currentTarget.style.color = 'rgba(10,10,10,0.45)')}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
+      <header className="fixed top-0 left-0 right-0 z-50 h-[72px] bg-white border-b border-line">
+        <div className="relative w-full max-w-[1496px] mx-auto px-5 lg:px-12 h-full flex items-center justify-between gap-6">
 
-          {/* Mobile: logo left-aligned */}
-          <Link href={prefix || '/'} className="lg:hidden flex items-center">
-            <Image
-              src="/logo_black.png"
-              alt="Compano"
-              width={140}
-              height={32}
-              className="object-contain"
-              style={{ height: 40, width: 'auto' }}
-              priority
-            />
-          </Link>
-
-          {/* Center — logo */}
-          <Link href={prefix || '/'} className="hidden lg:flex justify-center items-center">
+          {/* Logo — centré à partir du format tablette */}
+          <Link
+            href={prefix}
+            className="flex items-center shrink-0 min-h-[48px] sm:absolute sm:left-1/2 sm:top-0 sm:h-full sm:-translate-x-1/2"
+            aria-label="Compano"
+          >
             <Image
               src="/logo_black.png"
               alt="Compano"
               width={220}
               height={48}
-              className="object-contain"
-              style={{ height: 50, width: 'auto' }}
+              className="object-contain w-auto h-10 sm:h-14 xl:h-12 2xl:h-[60px]"
               priority
             />
           </Link>
 
-          {/* Right — lang + CTA */}
-          <div className={`hidden lg:flex items-center justify-end ${locale === 'fr' ? 'gap-4' : 'gap-5'}`}>
-            <Link
-              href={`${prefix}/nous-joindre`}
-              className={`nav-link-underline relative h-full flex items-center font-sans text-[11px] uppercase font-medium transition-colors duration-200 ${locale === 'fr' ? 'tracking-[0.16em]' : 'tracking-[0.24em]'}`}
-              style={{ color: 'rgba(10,10,10,0.45)' }}
-              onMouseEnter={e => (e.currentTarget.style.color = '#0A0A0A')}
-              onMouseLeave={e => (e.currentTarget.style.color = 'rgba(10,10,10,0.45)')}
-            >
-              {t('contact')}
-            </Link>
+          {/* Gauche : langue + première moitié du menu — écran large */}
+          <div className="hidden xl:flex items-center h-full gap-5 shrink-0">
             <LangSwitcher locale={locale} />
-            <Link
-              href={`${prefix || '/'}#detaillants`}
-              className="btn-nav-cta flex items-center px-5 h-9 border border-orange text-orange font-sans text-[11px] tracking-[0.22em] uppercase font-medium"
+            <nav className="flex items-center h-full gap-6 2xl:gap-7" aria-label={locale === 'en' ? 'Main' : 'Principale'}>
+              {leftLinks.map(renderLink)}
+            </nav>
+          </div>
+
+          {/* Droite : seconde moitié du menu + détaillants — écran large */}
+          <div className="hidden xl:flex items-center h-full gap-5 shrink-0">
+            <nav
+              className="flex items-center h-full gap-6 2xl:gap-7"
+              aria-label={locale === 'en' ? 'Main (continued)' : 'Principale (suite)'}
             >
-              <span>{t('dealers_short')}</span>
+              {rightLinks.map(renderLink)}
+            </nav>
+            <Link href={`${prefix}#detaillants`} className="btn btn-primary !min-h-[46px] !py-2">
+              {t('dealers_short')}
             </Link>
           </div>
 
-          {/* Mobile hamburger */}
-          <div className="lg:hidden flex justify-end">
-            <button
-              type="button"
-              className="flex flex-col gap-[5px] p-2"
-              onClick={() => setMobileOpen(!mobileOpen)}
-              aria-label="Menu"
-            >
-              <span className={`block w-6 h-[1.5px] bg-brand-black transition-all duration-300 ${mobileOpen ? 'rotate-45 translate-y-[6.5px]' : ''}`} />
-              <span className={`block w-6 h-[1.5px] bg-brand-black transition-all duration-300 ${mobileOpen ? 'opacity-0' : ''}`} />
-              <span className={`block w-6 h-[1.5px] bg-brand-black transition-all duration-300 ${mobileOpen ? '-rotate-45 -translate-y-[6.5px]' : ''}`} />
-            </button>
-          </div>
+          {/* Bouton menu — mobile et tablette */}
+          <button
+            type="button"
+            className="xl:hidden ml-auto flex items-center gap-3 min-h-[48px] pl-4 pr-3 -mr-3 font-sans text-[16px] font-semibold text-ink"
+            onClick={() => setMobileOpen(!mobileOpen)}
+            aria-expanded={mobileOpen}
+            aria-controls="menu-mobile"
+          >
+            <span>{mobileOpen ? (locale === 'en' ? 'Close' : 'Fermer') : 'Menu'}</span>
+            <span className="flex flex-col gap-[5px]" aria-hidden="true">
+              <span className={`block w-6 h-[2px] bg-ink transition-transform duration-200 ${mobileOpen ? 'rotate-45 translate-y-[7px]' : ''}`} />
+              <span className={`block w-6 h-[2px] bg-ink transition-opacity duration-200 ${mobileOpen ? 'opacity-0' : ''}`} />
+              <span className={`block w-6 h-[2px] bg-ink transition-transform duration-200 ${mobileOpen ? '-rotate-45 -translate-y-[7px]' : ''}`} />
+            </span>
+          </button>
         </div>
       </header>
 
-      {/* Mobile drawer */}
+      {/* Menu mobile */}
       {mobileOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-white flex flex-col pt-[88px] px-6"
-          onClick={() => setMobileOpen(false)}
-        >
-          <nav className="flex flex-col gap-0">
-            {[...navLinks, { href: `${prefix}/nous-joindre`, label: t('contact') }].map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="font-condensed text-[28px] tracking-[0.12em] uppercase text-brand-black/35 hover:text-brand-black transition-colors border-b border-brand-black/8 py-5"
-                onClick={() => setMobileOpen(false)}
-              >
-                {link.label}
-              </Link>
-            ))}
+        <div id="menu-mobile" className="xl:hidden fixed inset-0 z-40 bg-white overflow-y-auto pt-[72px]">
+          <nav className="flex flex-col px-5 pt-4 pb-10 max-w-[640px] mx-auto">
+            {navLinks.map((link) => {
+              const active = isActive(link.href)
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`flex items-center justify-between min-h-[64px] border-b border-line font-display text-[24px] ${
+                    active ? 'text-orange-deep' : 'text-ink'
+                  }`}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  {link.label}
+                  <span aria-hidden="true" className="text-ink/40 text-[20px]">→</span>
+                </Link>
+              )
+            })}
             <Link
-              href={`${prefix || '/'}#detaillants`}
-              className="mt-6 flex items-center justify-center py-4 border border-orange text-orange font-sans text-[12px] tracking-[0.28em] uppercase font-medium"
+              href={`${prefix}#detaillants`}
+              className="btn btn-primary mt-8 w-full"
               onClick={() => setMobileOpen(false)}
             >
-              {t('dealers_short')}
+              {t('dealers')}
             </Link>
-            <div className="mt-6 flex items-center" onClick={e => e.stopPropagation()}>
+            <div className="mt-6 flex justify-center">
               <LangSwitcher locale={locale} />
             </div>
           </nav>

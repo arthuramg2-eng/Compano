@@ -1,15 +1,6 @@
-'use client'
-
-import { useRef } from 'react'
-import { useGSAP } from '@gsap/react'
-import gsap from 'gsap'
-import ScrollTrigger from 'gsap/ScrollTrigger'
+import Image from 'next/image'
+import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import ButtonPrimary from '@/components/ui/ButtonPrimary'
-import ButtonGhost from '@/components/ui/ButtonGhost'
-import Eyebrow from '@/components/ui/Eyebrow'
-
-gsap.registerPlugin(useGSAP, ScrollTrigger)
 
 interface DealersSectionProps {
   locale: string
@@ -17,73 +8,43 @@ interface DealersSectionProps {
 
 export default function DealersSection({ locale }: DealersSectionProps) {
   const t = useTranslations('dealers')
-  const containerRef = useRef<HTMLDivElement>(null)
-  const innerRef     = useRef<HTMLDivElement>(null)
   const prefix = locale === 'en' ? '/en' : '/fr'
 
-  useGSAP(
-    () => {
-      if (innerRef.current) {
-        gsap.fromTo(
-          innerRef.current,
-          { opacity: 0, y: 30 },
-          {
-            opacity: 1, y: 0, duration: 0.85, ease: 'power2.out',
-            scrollTrigger: { trigger: innerRef.current, start: 'top 88%' },
-          }
-        )
-      }
-    },
-    { scope: containerRef }
-  )
-
   return (
-    <section id="detaillants" ref={containerRef} className="relative bg-brand-black py-16 lg:py-24 px-5 lg:px-10 overflow-hidden">
-      {/* Gradient mesh orbs */}
-      <div
-        className="absolute left-[-80px] top-[-80px] w-[460px] h-[460px] rounded-full pointer-events-none"
-        style={{ background: 'radial-gradient(circle, rgba(204,86,0,0.08) 0%, transparent 65%)' }}
-      />
-      <div
-        className="absolute right-[-60px] bottom-[-60px] w-[380px] h-[380px] rounded-full pointer-events-none"
-        style={{ background: 'radial-gradient(circle, rgba(204,86,0,0.06) 0%, transparent 65%)' }}
-      />
+    <section id="detaillants" className="bg-white px-5 lg:px-12 py-16 lg:py-24">
+      <div className="max-w-[1400px] mx-auto bg-stage rounded-[24px] overflow-hidden grid grid-cols-1 lg:grid-cols-2">
 
-      {/* Top separator */}
-      <div
-        className="absolute top-0 left-0 right-0 h-px pointer-events-none"
-        style={{ background: 'linear-gradient(to right, transparent, rgba(255,255,255,0.055), transparent)' }}
-      />
-      {/* Bottom separator */}
-      <div
-        className="absolute bottom-0 left-0 right-0 h-px pointer-events-none"
-        style={{ background: 'linear-gradient(to right, transparent, rgba(255,255,255,0.035), transparent)' }}
-      />
+        <div className="relative min-h-[260px] sm:min-h-[340px] lg:min-h-[460px] bg-kaki">
+          <Image
+            src="/automne/lac-dore.jpg"
+            alt={locale === 'en'
+              ? 'Golden birches along a quiet lake in autumn'
+              : "Des bouleaux dorés au bord d'un lac calme à l'automne"}
+            fill
+            className="object-cover object-[50%_45%]"
+            sizes="(max-width: 1024px) 100vw, 50vw"
+          />
+        </div>
 
-      <div
-        ref={innerRef}
-        className="opacity-0 max-w-[1280px] mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-10 relative z-10"
-      >
-        {/* Left */}
-        <div className="flex-1">
-          <Eyebrow light>{t('eyebrow')}</Eyebrow>
+        <div className="px-6 py-10 sm:px-10 lg:px-14 lg:py-16 flex flex-col justify-center">
+          <span className="eyebrow mb-3">{t('eyebrow')}</span>
           <h2
-            className="font-condensed font-black uppercase text-white whitespace-pre-line mb-3"
-            style={{ fontSize: 'clamp(30px, 4vw, 52px)', lineHeight: '0.91' }}
+            className="font-display text-ink whitespace-pre-line mb-4"
+            style={{ fontSize: 'clamp(30px, 3.2vw, 48px)', lineHeight: 1.08 }}
           >
             {t('title')}
           </h2>
-          <p className="text-[14px] text-white/32 max-w-md leading-relaxed">{t('subtitle')}</p>
-        </div>
+          <p className="font-sans text-[18px] text-muted max-w-[520px] leading-[1.65] mb-8">{t('subtitle')}</p>
 
-        {/* Right — CTAs */}
-        <div className="flex flex-col sm:flex-row lg:flex-col gap-3 flex-shrink-0">
-          <ButtonPrimary href={`${prefix}/detaillants`}>
-            {t('cta_primary')}
-          </ButtonPrimary>
-          <ButtonGhost href={`${prefix}/enregistrement`}>
-            {t('cta_secondary')}
-          </ButtonGhost>
+          {/* Pas encore de page « détaillants » : le contact en tient lieu */}
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Link href={`${prefix}/nous-joindre`} className="btn btn-primary">
+              {t('cta_primary')}
+            </Link>
+            <Link href={`${prefix}/enregistrement`} className="btn btn-secondary">
+              {t('cta_secondary')}
+            </Link>
+          </div>
         </div>
       </div>
     </section>

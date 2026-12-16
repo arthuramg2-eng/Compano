@@ -1,189 +1,39 @@
-'use client'
-
-import { useRef } from 'react'
-import { useGSAP } from '@gsap/react'
-import gsap from 'gsap'
-import ScrollTrigger from 'gsap/ScrollTrigger'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 
-gsap.registerPlugin(useGSAP, ScrollTrigger)
-
 export default function StatementSection() {
   const t = useTranslations('statement')
-  const containerRef  = useRef<HTMLElement>(null)
-  const line1Ref      = useRef<HTMLDivElement>(null)
-  const line2Ref      = useRef<HTMLDivElement>(null)
-  const line3Ref      = useRef<HTMLDivElement>(null)
-  const accentLineRef = useRef<HTMLDivElement>(null)
-  const descRef       = useRef<HTMLParagraphElement>(null)
-  const imgRef        = useRef<HTMLDivElement>(null)
-
-  useGSAP(
-    () => {
-      const lines = [line1Ref.current, line2Ref.current, line3Ref.current]
-
-      lines.forEach((line, i) => {
-        if (!line) return
-        gsap.fromTo(
-          line,
-          { clipPath: 'inset(0 0 100% 0)', y: 30 },
-          {
-            clipPath: 'inset(0 0 0% 0)',
-            y: 0,
-            duration: 1,
-            ease: 'expo.out',
-            delay: i * 0.2,
-            scrollTrigger: {
-              trigger: containerRef.current,
-              start: 'top 75%',
-              toggleActions: 'play none none none',
-            },
-          }
-        )
-      })
-
-      gsap.fromTo(
-        accentLineRef.current,
-        { scaleX: 0 },
-        {
-          scaleX: 1,
-          duration: 0.8,
-          ease: 'expo.out',
-          transformOrigin: 'left center',
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: 'top 65%',
-            toggleActions: 'play none none none',
-          },
-          delay: 0.7,
-        }
-      )
-
-      gsap.fromTo(
-        descRef.current,
-        { y: 16, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.8,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: 'top 65%',
-            toggleActions: 'play none none none',
-          },
-          delay: 0.9,
-        }
-      )
-
-      // Image: fade in
-      gsap.fromTo(
-        imgRef.current,
-        { opacity: 0 },
-        {
-          opacity: 1,
-          duration: 1.6,
-          ease: 'expo.out',
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: 'top 80%',
-            toggleActions: 'play none none none',
-          },
-        }
-      )
-
-      // Subtle parallax
-      const imgEl = imgRef.current?.querySelector('img')
-      if (imgEl) {
-        gsap.fromTo(
-          imgEl,
-          { scale: 1.06, y: -20 },
-          {
-            scale: 1,
-            y: 20,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: containerRef.current,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 2,
-            },
-          }
-        )
-      }
-    },
-    { scope: containerRef }
-  )
 
   return (
-    <section
-      ref={containerRef}
-      className="relative bg-white overflow-hidden"
-      style={{ minHeight: '480px' }}
-    >
-      {/* Image — right strip, hidden on mobile to prevent text overlap */}
-      <div
-        ref={imgRef}
-        className="absolute right-0 top-0 bottom-0 pointer-events-none overflow-hidden hidden lg:block"
-        style={{ width: '52%', opacity: 0 }}
-      >
-        <Image
-          src="https://de.cdn-website.com/d6a2614a823743da9875be7d4ec06cf4/dms3rep/multi/DSC_7741.jpg"
-          alt="Compano — fabrication"
-          fill
-          className="object-cover object-[38%_100%]"
-          sizes="52vw"
-        />
-        {/* Left blend */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{ background: 'linear-gradient(to right, white 0%, transparent 30%)' }}
-        />
-      </div>
+    <section className="bg-white px-5 lg:px-12 py-16 lg:py-24">
+      <div className="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
 
-      {/* Text */}
-      <div className="relative z-10 px-6 lg:px-12 py-28 max-w-[1400px] mx-auto flex flex-col justify-center h-full" style={{ minHeight: '480px' }}>
-        <div className="mb-10">
-          <div ref={line1Ref} style={{ clipPath: 'inset(0 0 100% 0)' }}>
-            <h2
-              className="font-condensed uppercase text-brand-black"
-              style={{ fontSize: 'clamp(52px, 7vw, 108px)', lineHeight: '0.92' }}
-            >
-              {t('line1')}
-            </h2>
-          </div>
-          <div ref={line2Ref} style={{ clipPath: 'inset(0 0 100% 0)' }}>
-            <h2
-              className="font-condensed uppercase text-brand-black"
-              style={{ fontSize: 'clamp(52px, 7vw, 108px)', lineHeight: '0.92' }}
-            >
-              {t('line2')}
-            </h2>
-          </div>
-          <div ref={line3Ref} style={{ clipPath: 'inset(0 0 100% 0)' }}>
-            <h2
-              className="font-condensed uppercase text-orange"
-              style={{ fontSize: 'clamp(52px, 7vw, 108px)', lineHeight: '0.92' }}
-            >
-              {t('line3')}
-            </h2>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-5 max-w-[480px]">
-          <div
-            ref={accentLineRef}
-            className="h-[2px] bg-orange"
-            style={{ width: 96, transformOrigin: 'left center', transform: 'scaleX(0)' }}
-          />
-          <p
-            ref={descRef}
-            className="font-sans font-light text-brand-black/55 text-[15px] leading-[1.8]"
-            style={{ opacity: 0 }}
+        {/* Texte */}
+        <div>
+          <h2
+            className="font-display text-ink mb-8"
+            style={{ fontSize: 'clamp(34px, 4.2vw, 64px)', lineHeight: 1.04 }}
           >
+            <span className="block">{t('line1')}</span>
+            <span className="block">{t('line2')}</span>
+            <span className="block text-orange">{t('line3')}</span>
+          </h2>
+
+          <div className="h-[3px] w-20 bg-orange mb-6" />
+          <p className="font-sans text-muted text-[18px] leading-[1.7] max-w-[520px]">
             {t('desc')}
           </p>
+        </div>
+
+        {/* Photo */}
+        <div className="relative aspect-[4/3] lg:aspect-[5/4] rounded-[24px] overflow-hidden bg-kaki">
+          <Image
+            src="/automne/sentier-feuilles.jpg"
+            alt=""
+            fill
+            className="object-cover object-[50%_55%]"
+            sizes="(max-width: 1024px) 100vw, 50vw"
+          />
         </div>
       </div>
     </section>

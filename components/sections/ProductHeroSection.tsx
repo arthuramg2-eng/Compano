@@ -42,239 +42,147 @@ export default function ProductHeroSection({ model, locale }: Props) {
     { label: t('sensors_label'),         value: model.specs.sensors },
   ]
 
+  const arrowBtn =
+    'flex items-center justify-center w-12 h-12 rounded-full bg-white border border-ink/25 text-ink hover:bg-ink hover:text-white hover:border-ink transition-colors duration-150'
+
   return (
-    <>
-    {/* ── Banner hero ── */}
-    <div className="relative w-full overflow-hidden flex items-center justify-center bg-brand-black" style={{ height: '55vh' }}>
-      {/* Background image */}
-      <Image
-        src="/hero-bg-fz3.jpg"
-        alt=""
-        fill
-        className="object-cover"
-        style={{ opacity: 0.62, objectPosition: 'center 70%' }}
-        priority
-        draggable={false}
-      />
-      {/* Filtre sombre */}
-      <div className="absolute inset-0 bg-brand-black/40" />
-
-      {/* Nom du modèle + Compano centrés */}
-      <div className="relative z-10 flex flex-col items-center select-none">
-        <p
-          className="font-condensed leading-none uppercase text-white text-center"
-          style={{ fontSize: 'clamp(100px, 18vw, 260px)', letterSpacing: '-0.02em' }}
-        >
-          {model.name}
-        </p>
-        <Image
-          src="/logo_orange.png"
-          alt="Compano"
-          width={1800}
-          height={400}
-          className="object-contain"
-          style={{ width: 'clamp(160px, 22vw, 340px)', userSelect: 'none' }}
-          draggable={false}
-          priority
-        />
-      </div>
-    </div>
-
-    <section className="bg-white pt-16 pb-12">
+    <section className="bg-white pt-[72px] pb-12 lg:pb-16">
       <div className="max-w-[1400px] mx-auto px-5 lg:px-12">
 
-        {/* Breadcrumb */}
-        <div className="mb-8">
+        {/* Retour */}
+        <div className="py-4 lg:py-6">
           <Link
             href={`${prefix}/modeles`}
-            className="font-sans text-[11px] tracking-[0.22em] uppercase text-brand-black/40 hover:text-orange transition-colors"
+            className="inline-flex items-center gap-2 min-h-[44px] font-sans text-[16px] font-medium text-muted hover:text-ink hover:underline underline-offset-4"
           >
-            ← {locale === 'fr' ? 'Modèles' : 'Models'}
+            <span aria-hidden="true">←</span> {locale === 'fr' ? 'Modèles' : 'Models'}
           </Link>
         </div>
 
         {/* min-w-0 sur les deux colonnes = clé anti-overflow */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_400px] gap-8 lg:gap-14 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_420px] gap-8 lg:gap-14 items-start">
 
-          {/* ── LEFT: carousel ── */}
+          {/* ── Galerie ── */}
           <div className="min-w-0">
-
-            {/* Image + boutons (wrapper sans overflow:hidden pour que les boutons ne soient pas clippés) */}
             <div
-              className="group/carousel relative w-full aspect-[4/3]"
+              className="relative w-full aspect-[4/3] bg-white border border-line rounded-[24px] overflow-hidden"
               onTouchStart={onTouchStart}
               onTouchEnd={onTouchEnd}
             >
-              {/* Image container avec overflow:hidden uniquement pour le crop */}
-              <div className="absolute inset-0 overflow-hidden">
-                {allImages.map((img, i) => (
-                  <div
-                    key={i}
-                    className={`absolute inset-0 transition-opacity duration-500 ease-in-out ${
-                      i === activeImg ? 'opacity-100' : 'opacity-0 pointer-events-none'
-                    }`}
-                  >
-                    <Image
-                      src={img}
-                      alt={`${model.name} — ${i + 1}`}
-                      fill
-                      className="object-contain object-center"
-                      sizes="(max-width: 1024px) 100vw, calc(100vw - 500px)"
-                      priority={i === 0}
-                    />
-                  </div>
-                ))}
-              </div>
+              <Image
+                key={allImages[activeImg]}
+                src={allImages[activeImg]}
+                alt={`${model.name} — ${activeImg + 1}`}
+                fill
+                className="object-contain object-center"
+                sizes="(max-width: 1024px) 100vw, calc(100vw - 520px)"
+                priority={activeImg === 0}
+              />
+            </div>
 
-              {/* Prev / Next — overlay flex pour positionnement fiable */}
-              {allImages.length > 1 && (
-                <div className="absolute inset-0 flex items-center justify-between px-3 z-10 pointer-events-none lg:opacity-0 lg:group-hover/carousel:opacity-100 transition-opacity duration-300">
-                  <button
-                    onClick={prev}
-                    aria-label={t('carousel_prev')}
-                    className="carousel-btn carousel-btn-prev pointer-events-auto"
-                  >
-                    <svg width="12" height="12" viewBox="0 0 14 14" fill="none" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            {allImages.length > 1 && (
+              <>
+                {/* Flèches toujours visibles + compteur */}
+                <div className="flex items-center justify-between mt-4">
+                  <button type="button" onClick={prev} aria-label={t('carousel_prev')} className={arrowBtn}>
+                    <svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M9 2L4 7l5 5" />
                     </svg>
                   </button>
-                  <button
-                    onClick={next}
-                    aria-label={t('carousel_next')}
-                    className="carousel-btn carousel-btn-next pointer-events-auto"
-                  >
-                    <svg width="12" height="12" viewBox="0 0 14 14" fill="none" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <span className="font-sans text-[16px] font-medium text-muted tabular-nums" aria-live="polite">
+                    {activeImg + 1} / {allImages.length}
+                  </span>
+                  <button type="button" onClick={next} aria-label={t('carousel_next')} className={arrowBtn}>
+                    <svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M5 2l5 5-5 5" />
                     </svg>
                   </button>
                 </div>
-              )}
-            </div>
 
-            {/* Navigation: dots (≤ 6 images) ou compteur (> 6) */}
-            {allImages.length > 1 && (
-              <div className="flex items-center gap-4 mt-4">
-                {allImages.length <= 6 ? (
-                  <div className="flex items-center gap-2.5">
-                    {allImages.map((_, i) => (
-                      <button
-                        key={i}
-                        onClick={() => setActiveImg(i)}
-                        aria-label={`Image ${i + 1}`}
-                        className={`rounded-full transition-all duration-300 ${
-                          i === activeImg
-                            ? 'w-5 h-1.5 bg-orange'
-                            : 'w-1.5 h-1.5 bg-brand-black/25 hover:bg-brand-black/50'
-                        }`}
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <span className="font-sans text-[11px] tracking-[0.2em] uppercase text-brand-black/40 tabular-nums">
-                    {activeImg + 1} / {allImages.length}
-                  </span>
-                )}
-              </div>
+                {/* Vignettes */}
+                <div className="grid grid-cols-5 sm:grid-cols-7 lg:grid-cols-9 gap-2 mt-4">
+                  {allImages.map((img, i) => (
+                    <button
+                      key={img}
+                      type="button"
+                      onClick={() => setActiveImg(i)}
+                      aria-label={`Image ${i + 1}`}
+                      aria-current={i === activeImg ? 'true' : undefined}
+                      className={`relative aspect-square rounded-[10px] overflow-hidden bg-white border-2 transition-colors duration-150 ${
+                        i === activeImg ? 'border-orange' : 'border-line hover:border-ink/40'
+                      }`}
+                    >
+                      <Image src={img} alt="" fill className="object-contain p-1" sizes="96px" />
+                    </button>
+                  ))}
+                </div>
+              </>
             )}
           </div>
 
-          {/* ── RIGHT: info panel ── */}
-          <div className="min-w-0 lg:sticky lg:top-28 flex flex-col">
+          {/* ── Fiche ── */}
+          <div className="min-w-0 lg:sticky lg:top-[104px] flex flex-col">
 
-            {/* Titre */}
-            <div data-fade>
-              <h1 className="font-condensed text-[clamp(56px,6vw,96px)] leading-[0.88] uppercase text-brand-black tracking-[-0.01em]">
-                {model.name}
-              </h1>
-            </div>
+            <h1
+              className="font-display text-ink"
+              style={{ fontSize: 'clamp(48px, 5vw, 76px)', lineHeight: 1 }}
+            >
+              {model.name}
+            </h1>
 
-            {/* Prix */}
-            <div data-fade className="mt-2">
-              <span className="font-sans font-light text-2xl text-brand-black/55 tracking-tight">
-                {locale === 'fr' ? model.price_fr : model.price_en}
-              </span>
-            </div>
+            <p className="mt-3 font-sans text-[28px] font-semibold text-ink leading-none">
+              {locale === 'fr' ? model.price_fr : model.price_en}
+            </p>
 
-            {/* Badge VAA */}
-            <div data-fade className="mt-4">
-              <span className="inline-flex items-center border border-orange/55 px-3 py-1.5 font-sans text-[10px] tracking-[0.22em] uppercase text-orange">
-                {t('vaa_badge')}
-              </span>
-            </div>
+            <p className="mt-5 self-start font-sans text-[15px] font-semibold text-orange-deep bg-orange/10 rounded-full px-4 py-2">
+              {t('vaa_badge')}
+            </p>
 
-            <div data-fade className="mt-5 mb-5 h-px bg-brand-black/10" />
-
-            {/* Spec pills */}
-            <div data-fade className="flex flex-wrap gap-2">
+            <ul className="flex flex-wrap gap-2 mt-5">
               {(locale === 'fr' ? model.pills_fr : model.pills_en).map((pill) => (
-                <span
+                <li
                   key={pill}
-                  className="font-sans text-[11px] tracking-[0.18em] uppercase bg-brand-black text-white px-3 py-1.5 opacity-0 hover:opacity-100 transition-opacity duration-300"
+                  className="font-sans text-[15px] font-medium text-ink border border-line rounded-full px-3.5 py-1"
                 >
                   {pill}
-                </span>
+                </li>
               ))}
-            </div>
+            </ul>
 
-            <div data-fade className="mt-5 mb-5 h-px bg-brand-black/10" />
+            <Link href={`${prefix}#detaillants`} className="btn btn-primary w-full mt-7 !min-h-[58px] !text-[17px]">
+              {t('find_dealer')}
+            </Link>
 
-            {/* Taille + Couleurs côte à côte */}
-            <div data-fade className="grid grid-cols-2 gap-4">
+            {/* Taille + couleurs */}
+            <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-5 mt-8 pt-7 border-t border-line">
               <div>
-                <p className="font-sans text-[11px] tracking-[0.18em] uppercase text-brand-black/45 mb-1">
-                  {t('size_label')}
-                </p>
-                <p className="font-sans text-sm text-brand-black">
+                <dt className="font-sans text-[15px] font-bold text-ink mb-1">{t('size_label')}</dt>
+                <dd className="font-sans text-[16px] text-muted leading-[1.55]">
                   {locale === 'fr' ? model.size_fr : model.size_en}
-                </p>
+                </dd>
               </div>
 
               {colors.length > 0 && (
                 <div>
-                  <p className="font-sans text-[11px] tracking-[0.18em] uppercase text-brand-black/45 mb-1">
-                    {t('colors_label')}
-                  </p>
-                  <div className="flex flex-col gap-0.5">
-                    {colors.map((c) => (
-                      <span key={c} className="font-sans text-sm text-brand-black">
-                        — {c}
-                      </span>
-                    ))}
-                  </div>
+                  <dt className="font-sans text-[15px] font-bold text-ink mb-1">{t('colors_label')}</dt>
+                  <dd className="font-sans text-[16px] text-muted leading-[1.55]">{colors.join(' · ')}</dd>
                 </div>
               )}
-            </div>
+            </dl>
 
-            {/* CTA */}
-            <div data-fade className="mt-6">
-              <Link
-                href={`${prefix || '/'}#detaillants`}
-                className="inline-flex items-center justify-center w-full h-11 bg-orange text-white font-sans text-[11px] tracking-[0.25em] uppercase font-medium hover:bg-brand-black transition-colors duration-300"
-              >
-                {t('find_dealer')}
-              </Link>
-            </div>
-
-            {/* Specs électriques — valeurs tronquées si besoin */}
-            <div data-fade className="mt-6 border-t border-brand-black/10 pt-5">
-              <div className="flex flex-col divide-y divide-brand-black/8">
-                {electricalSpecs.map(({ label, value }) => (
-                  <div key={label} className="flex justify-between items-start py-2 gap-3 min-w-0">
-                    <span className="font-sans text-[10px] tracking-[0.14em] uppercase text-brand-black/45 flex-shrink-0 pt-px">
-                      {label}
-                    </span>
-                    <span className="font-sans text-sm text-brand-black text-right min-w-0 break-words">
-                      {value}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
+            {/* Specs électriques */}
+            <dl className="mt-7 border-t border-line">
+              {electricalSpecs.map(({ label, value }) => (
+                <div key={label} className="flex justify-between items-baseline py-3 gap-5 min-w-0 border-b border-line">
+                  <dt className="font-sans text-[15px] text-muted shrink-0">{label}</dt>
+                  <dd className="font-sans text-[16px] font-medium text-ink text-right min-w-0 break-words">{value}</dd>
+                </div>
+              ))}
+            </dl>
 
           </div>
         </div>
       </div>
     </section>
-    </>
   )
 }

@@ -1,17 +1,18 @@
 import { cookies } from 'next/headers'
-import { Barlow_Condensed, DM_Sans } from 'next/font/google'
+import { Archivo, Atkinson_Hyperlegible_Next } from 'next/font/google'
 
-const barlowCondensed = Barlow_Condensed({
+// Titres : Archivo avec l'axe de largeur, pour rappeler les lettres larges du logo
+const archivo = Archivo({
   subsets: ['latin'],
-  weight: ['700', '800'],
-  variable: '--font-condensed',
+  axes: ['wdth'],
+  variable: '--font-archivo',
   display: 'swap',
 })
 
-const dmSans = DM_Sans({
+// Texte courant : conçue pour la lisibilité (lecteurs malvoyants)
+const atkinson = Atkinson_Hyperlegible_Next({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600'],
-  variable: '--font-sans',
+  variable: '--font-atkinson',
   display: 'swap',
 })
 
@@ -19,7 +20,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const cookieStore = await cookies()
   const locale = cookieStore.get('NEXT_LOCALE')?.value ?? 'fr'
   return (
-    <html lang={locale} className={`${barlowCondensed.variable} ${dmSans.variable}`}>
+    <html lang={locale} className={`${archivo.variable} ${atkinson.variable}`}>
       <body className="min-h-screen flex flex-col">
         {children}
       </body>

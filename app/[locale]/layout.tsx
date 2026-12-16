@@ -5,7 +5,6 @@ import { notFound } from 'next/navigation'
 import '../globals.css'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
-import SmoothScroll from '@/components/layout/SmoothScroll'
 
 const metadataByLocale: Record<string, Metadata> = {
   fr: {
@@ -43,10 +42,9 @@ export default async function LocaleLayout({
 
   return (
     <>
-      <SmoothScroll />
       <NextIntlClientProvider messages={messages}>
         <Header locale={locale} />
-        <main className="flex-1">{children}</main>
+        <main id="contenu" className="flex-1">{children}</main>
         <Footer locale={locale} />
       </NextIntlClientProvider>
     </>
